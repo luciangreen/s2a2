@@ -51,7 +51,7 @@ S2A2: 200 inputs and outputs, from real runs (swipl io/make_ios.pl writes this f
 25. equivalent(dup_literal, [a-c])
    => proved(syntactic([dup_literal((reach(A, B):-[edge(A, B), edge(A, B)]))]))
 26. apply_axioms(plop, extra_goal)
-   => [steps(4), optimised(["good(v1)", "shown(red)", "fin(s1, v1)", "fin(s2, v2)", "lab(v1, red)", "lab(v2, green)", "sub(a, s1)", "sub(b, s2)", "exp(A, B):-sub(A, C), fin(C, B)", "row1(A, B):-exp(A, B), good(B)", "row2(A, B):-exp(A, C), lab(C, B)", "report(A, B):-sub(A, C), fin(C, D), good(D), sub(A, E), fin(E, F), lab(F, B), shown(B)"]), proof(proved(exhaustive))]
+   => [steps(9), optimised(["good(v1)", "shown(red)", "fin(s1, v1)", "fin(s2, v2)", "lab(v1, red)", "lab(v2, green)", "sub(a, s1)", "sub(b, s2)", "report(A, B):-sub(A, C), fin(C, D), good(D), lab(D, B), shown(B)"]), proof(proved(exhaustive))]
 27. learn_apply(keep, [col-colour-q-[blue]], [a-b, a-c, c-a])
    => [algorithm(algorithm([rule(unfold, [])])), optimised(["edge(a, b)", "edge(a, c)", "edge(c, a)", "e(A, B):-edge(A, B)", "conn(A, B):-edge(A, B)"]), proof(proved(exhaustive(512)))]
 28. derive(sum, [fuse])
@@ -149,7 +149,7 @@ S2A2: 200 inputs and outputs, from real runs (swipl io/make_ios.pl writes this f
 74. equivalent(none, [a-b, a-c, c-a])
    => proved(syntactic([]))
 75. apply_axioms(algebraplop, decreasing)
-   => [steps(0), optimised(["d(0)", "d(1)", "d(2)", "d(3)", "w(0, 10)", "w(A, B):-d(A), A>0, C is A-1, w(C, D), B is D-2", "from(A, B):-w(B, A)"]), proof(proved(syntactic))]
+   => [steps(2), optimised(["d(0)", "d(1)", "d(2)", "d(3)", "w(0, 10)", "from(A, B):-between(4, 10, A), (A-10)mod-2=:=0, B is (A-10)// -2, w(B, A)", "w(A, B):-d(A), A>0, forall(between(1, A, C), d(C)), B is 10+ -2*A"]), proof(proved(exhaustive))]
 76. learn_apply(keep, [col-colour-q-[blue], big-size-s-[s1, s2, s3]], [b-c])
    => [algorithm(algorithm([rule(unfold, [])])), optimised(["edge(b, c)", "e(A, B):-edge(A, B)", "conn(A, B):-edge(A, B)"]), proof(proved(exhaustive(16)))]
 77. derive(fib, [tuple])
@@ -233,7 +233,7 @@ S2A2: 200 inputs and outputs, from real runs (swipl io/make_ios.pl writes this f
 116. equivalent(subsumed, [a-c])
    => proved(syntactic([subsumed((reach(A, B):-[edge(A, B), edge(B, C)]), by((reach(D, E):-[edge(D, E)])))]))
 117. apply_axioms(algebraplop, base3_step5)
-   => [steps(0), optimised(["n(0)", "n(1)", "n(2)", "n(3)", "t(0, 3)", "t(A, B):-n(A), A>0, C is A-1, t(C, D), B is D+5", "inv(A, B):-t(B, A)"]), proof(proved(syntactic))]
+   => [steps(2), optimised(["n(0)", "n(1)", "n(2)", "n(3)", "t(0, 3)", "inv(A, B):-between(3, 18, A), (A-3)mod 5=:=0, B is (A-3)//5, t(B, A)", "t(A, B):-n(A), A>0, forall(between(1, A, C), n(C)), B is 3+5*A"]), proof(proved(exhaustive))]
 118. learn_apply(keep, [col-colour-q-[red], big-size-s-[s1, s2, s3]], [c-a])
    => [algorithm(algorithm([rule(unfold, [])])), optimised(["edge(c, a)", "e(A, B):-edge(A, B)", "conn(A, B):-edge(A, B)"]), proof(proved(exhaustive(16)))]
 119. derive(rev, [accumulate])
@@ -317,7 +317,7 @@ S2A2: 200 inputs and outputs, from real runs (swipl io/make_ios.pl writes this f
 158. equivalent(none, [a-c, b-c, c-a])
    => proved(syntactic([]))
 159. apply_axioms(plop, three_rows)
-   => [steps(6), optimised(["good(v1)", "fin(s1, v1)", "fin(s2, v2)", "lab(v1, red)", "lab(v2, green)", "size(v1, big)", "sub(a, s1)", "sub(b, s2)", "exp(A, B):-sub(A, C), fin(C, B)", "row1(A, B):-exp(A, B), good(B)", "row2(A, B):-exp(A, C), lab(C, B)", "row3(A, B):-exp(A, C), size(C, B)", "report(A, B, C):-sub(A, D), fin(D, E), good(E), sub(A, F), fin(F, G), lab(G, B), sub(A, H), fin(H, I), size(I, C)"]), proof(proved(exhaustive))]
+   => [steps(14), optimised(["good(v1)", "fin(s1, v1)", "fin(s2, v2)", "lab(v1, red)", "lab(v2, green)", "size(v1, big)", "sub(a, s1)", "sub(b, s2)", "report(A, B, C):-sub(A, D), fin(D, E), good(E), lab(E, B), size(E, C)"]), proof(proved(exhaustive))]
 160. learn_apply(drop, [col-colour-q-[green], big-size-s-[s3]], [b-c])
    => [algorithm(algorithm([rule(del_clause, []), rule(replace(tmpl(lr(l(A, [B]), [l(C, [B])]), lr(l(A, [D]), [l(E, [D])]))), [template_matches])])), optimised(["edge(b, c)"]), proof(refuted(only_in_a([conn(b, b), conn(b, c), conn(c, b), conn(c, c)]), only_in_b([])))]
 161. derive(len, all)
@@ -373,7 +373,7 @@ S2A2: 200 inputs and outputs, from real runs (swipl io/make_ios.pl writes this f
 186. equivalent(dup_clause, [b-c])
    => proved(syntactic([dup_clause((reach(A, B):-[edge(A, B)]))]))
 187. apply_axioms(implied_clause, path3_last)
-   => [steps(0), optimised(["link(a, b)", "link(b, c)", "link(c, a)", "link(c, d)", "node(A):-link(A, B)", "path(A, B):-link(A, B)", "path(A, B):-link(A, C), path(C, B)", "path(A, B):-link(A, C), link(C, B)"]), proof(proved(syntactic))]
+   => [steps(1), optimised(["link(a, b)", "link(b, c)", "link(c, a)", "link(c, d)", "node(A):-link(A, B)", "path(A, B):-link(A, B)", "path(A, B):-link(A, C), path(C, B)"]), proof(proved(exhaustive))]
 188. learn_apply(drop, [col-colour-q-[blue, green], big-size-s-[s3]], [a-b, b-c])
    => [algorithm(algorithm([rule(del_clause, []), rule(replace(tmpl(lr(l(A, [B]), [l(C, [B])]), lr(l(A, [D]), [l(E, [D])]))), [template_matches])])), optimised(["edge(a, b)", "edge(b, c)"]), proof(refuted(only_in_a([conn(a, a), conn(a, b), conn(a, c), conn(b, a), conn(b, b), conn(b, c), conn(c, a), conn(c, b), conn(c, c)]), only_in_b([])))]
 189. derive(rev, all)

@@ -1,3 +1,3 @@
-result(starlog,chain2,true,proved(all_subsets_of_the_facts(16)),false,true,prog([f(a,b),f(b,c),g(b,x),g(c,y)],[r(_5598,_5600)-[f(_5598,_5612),g(_5612,_5600)]])).
-result(starlog,chain4,true,proved(all_subsets_of_the_facts(16)),false,true,prog([f(a,b),g(b,c),h(c,d),k(d,e)],[r(_15492,_15494)-[f(_15492,_15580),g(_15580,_15592),h(_15592,_15506),k(_15506,_15494)]])).
-result(starlog,unary_end,true,proved(all_subsets_of_the_facts(8)),false,true,prog([good(x),f(a,b),g(b,x)],[ok(_13456)-[f(_13456,_13540),g(_13540,_13468),good(_13468)]])).
+result(starlog,chain2,true,proved(all_subsets_of_the_facts(16)),false,true,prog([f(a,b),f(b,c),g(b,x),g(c,y)],[r(_6278,_6280)-[f(_6278,_6292),g(_6292,_6280)]])).
+result(starlog,chain4,true,proved(all_subsets_of_the_facts(16)),false,true,prog([f(a,b),g(b,c),h(c,d),k(d,e)],[r(_15530,_15532)-[f(_15530,_15618),g(_15618,_15630),h(_15630,_15544),k(_15544,_15532)]])).
+result(starlog,unary_end,true,proved(all_subsets_of_the_facts(8)),false,true,prog([good(x),f(a,b),g(b,x)],[ok(_13464)-[f(_13464,_13548),g(_13548,_13476),good(_13476)]])).

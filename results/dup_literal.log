@@ -1,8 +1,13 @@
+Warning: /home/claude/repos/s2a2/prolog/s2a2.pl:236:
+Warning:    Clauses of s2a2:apply_op/4 are not together in the source-file
+Warning:    Earlier definition at /home/claude/repos/s2a2/prolog/s2a2.pl:180
+Warning:    Current predicate: s2a2:closed_form_def/3
+Warning:    Use :- discontiguous s2a2:apply_op/4. to suppress this message
 
 == dup_literal
 1. del_lit when [repeats_another_literal]
 learned algorithm equals the axioms: true
-  grandparent_last: exact=true changed=true proof=proved(syntactic([dup_literal((grandparent(_21796,_21798):-[parent(_21796,_21810),parent(_21810,_21798),parent(_21796,_21810)]))]))
-  sibling_last: exact=true changed=true proof=proved(syntactic([dup_literal((sibling(_25730,_25732):-[parent(_25742,_25730),parent(_25742,_25732),_25730\=_25732,parent(_25742,_25730)]))]))
-  compound_last: exact=true changed=true proof=proved(syntactic([dup_literal((q(_25742):-[a(_25742,_25754),b(_25742,_25760),a(_25742,_25754)]))]))
-  path3_last: exact=true changed=true proof=proved(syntactic([dup_literal((node(_25742):-[link(_25742,_25748),link(_25742,_25748)]))]))
+  grandparent_last: exact=true changed=true proof=proved(syntactic([dup_literal((grandparent(_26484,_26486):-[parent(_26484,_26498),parent(_26498,_26486),parent(_26484,_26498)]))]))
+  sibling_last: exact=true changed=true proof=proved(syntactic([dup_literal((sibling(_476,_478):-[parent(_482,_476),parent(_482,_478),_476\=_478,parent(_482,_476)]))]))
+  compound_last: exact=true changed=true proof=proved(syntactic([dup_literal((q(_526):-[a(_526,_538),b(_526,_544),a(_526,_538)]))]))
+  path3_last: exact=true changed=true proof=proved(syntactic([dup_literal((node(_526):-[link(_526,_532),link(_526,_532)]))]))
