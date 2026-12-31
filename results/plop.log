@@ -1,8 +1,14 @@
+Warning: /home/claude/repos/s2a2/prolog/s2a2.pl:236:
+Warning:    Clauses of s2a2:apply_op/4 are not together in the source-file
+Warning:    Earlier definition at /home/claude/repos/s2a2/prolog/s2a2.pl:180
+Warning:    Current predicate: s2a2:closed_form_def/3
+Warning:    Use :- discontiguous s2a2:apply_op/4. to suppress this message
 
 == plop
-1. unfold when [caller_is_a_target]
-2. merge when [functional_in_first_argument]
-learned algorithm equals the axioms: true
+1. unfold when [callee_called_once,callee_not_a_target,caller_is_a_target]
+2. del_clause when [defines_unused_non_target]
+3. merge when [functional_in_first_argument]
+learned algorithm equals the axioms: false
   extra_goal: exact=true changed=true proof=proved(all_subsets_of_the_facts(256))
   three_rows: exact=true changed=true proof=proved(all_subsets_of_the_facts(256))
   renamed: exact=true changed=true proof=proved(all_subsets_of_the_facts(128))

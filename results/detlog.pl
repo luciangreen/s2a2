@@ -1,3 +1,3 @@
-result(detlog,less_than,true,proved(all_subsets_of_the_facts(8)),false,true,prog([num(-2),num(0),num(3)],[neg(_22646)-[num(_22646),_22646<0],sign(_22678,n)-[neg(_22678)],sign(_23532,nn)-[num(_23532),_23532>=0]])).
-result(detlog,at_most,true,proved(all_subsets_of_the_facts(8)),false,true,prog([score(10),score(50),score(90)],[low(_378)-[score(_378),_378=<50],grade(_392,fail)-[low(_392)],grade(_586,pass)-[score(_586),_586>50]])).
-result(detlog,extra_goal,true,proved(all_subsets_of_the_facts(16)),false,true,prog([even(2),num(1),num(2),num(5)],[small(_418)-[num(_418),_418<3],kind(_450,small)-[small(_450)],kind(_1362,large)-[num(_1362),_1362>=3,_1362>0]])).
+result(detlog,less_than,true,proved(all_subsets_of_the_facts(8)),false,true,prog([num(-2),num(0),num(3)],[neg(_394)-[num(_394),_394<0],sign(_408,n)-[neg(_408)],sign(_602,nn)-[num(_602),_602>=0]])).
+result(detlog,at_most,true,proved(all_subsets_of_the_facts(8)),false,true,prog([score(10),score(50),score(90)],[low(_1472)-[score(_1472),_1472=<50],grade(_1504,fail)-[low(_1504)],grade(_2370,pass)-[score(_2370),_2370>50]])).
+result(detlog,extra_goal,true,proved(all_subsets_of_the_facts(16)),false,true,prog([even(2),num(1),num(2),num(5)],[small(_1482)-[num(_1482),_1482<3],kind(_1514,small)-[small(_1514)],kind(_2438,large)-[num(_2438),_2438>=3,_2438>0]])).

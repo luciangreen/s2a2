@@ -149,8 +149,8 @@ Left out one at a time, the learned order needs 9 attempts in total against 12 f
 | PID | del_clause when calls_itself_unchanged; template `P(X,Y) :- P(X,Z), E(Z,Y)` → `P(X,Y) :- E(X,Z), P(Z,Y)` | yes | 3/3 |
 | loop2 | unfold | conditions not forced | 3/3 |
 | Starlog | unfold; del_clause when defines_unused_non_target | conditions not forced | 3/3 |
-| PLOp | unfold when caller_is_a_target; merge when functional_in_first_argument | yes | 3/3 |
-| AlgebraPLOp | closed_form when affine_recurrence; invert_formula | conditions not forced | 3/3 (proved with the index type fixed) |
+| PLOp | unfold when caller_is_a_target (and callee_called_once, callee_not_a_target); del_clause when defines_unused_non_target; merge when functional_in_first_argument | same rules, learned in another order with extra unfold conditions | 3/3 |
+| AlgebraPLOp | closed_form when affine_recurrence; invert_formula | conditions not forced | 3/3 (proved on every subset of the facts, gaps included) |
 | Detlog | complement_guard | conditions not forced | 3/3 |
 | Piglog2 | extract | conditions not forced | 3/3 |
 | proof/types | del_lit when type_implied_by_related_variable | yes | 4/4 |
@@ -158,13 +158,33 @@ Left out one at a time, the learned order needs 9 attempts in total against 12 f
 **Total: 44 of 44 tests exact (same output as the axioms) and proved.**
 
 - "Conditions not forced" means no training step had a negative, so no condition was needed to separate them. The operator only fires where it is sound, so the output still equals the axioms' output.
-- AlgebraPLOp's closed form is proved with the index facts held fixed. With a gap in the index (for example, n(2) missing) the recurrence stops but the formula does not, and the prover reports that counter-example.
+- AlgebraPLOp's closed form keeps the recurrence's base fact and a guard, `forall(between(1, I, K), n(K))`: the recurrence reaches index I only through every index before it, so the formula is used only when none is missing. With the guard, the closed form equals the recurrence on every subset of the facts, including those with a gap (for example, n(2) missing), where an unguarded formula gave t(3,18) and the recurrence did not. The inverse finds the one index that could give V and checks it with one call to the closed form. The prover evaluates `forall(between(L, H, K), G)` over the model, stratified like `\+`.
+- PLOp deletes helpers that nothing calls after unfolding and merging, as Starlog does.
 
 MNN speed-up (search nodes to find each pair's derivation, trained leave-one-family-out, `results/speedup.txt`; nodes counted for solved pairs only): **364,029 nodes in fixed order, 99,561 in MNN order (3.7x fewer), with the same answers.** The largest gains are Detlog (9.2x), PLOp (8.2x), Piglog2 (4.9x), loop2 and AlgebraPLOp (3.2x) and Starlog (2.8x). It is slower on proof/types (0.56x) and on three of the four searches under 30 nodes. One PLOp pair is not solved within 2 minutes in either order; it is left out of the counts, because an unsolved pair's count measures the machine's speed, not the search.
 
-Time limits nest correctly: `limited/2` catches only its own limit, so an enclosing limit is never swallowed. Without this, AlgebraPLOp's search ran past its limit for over 40 minutes. With it, the search takes 315 nodes.
+Time limits nest correctly: `limited/2` catches only its own limit, so an enclosing limit is never swallowed. It uses `call_with_time_limit/3` where SWI-Prolog has it (9.1.2 and later) and `call_with_time_limit/2` otherwise; on older versions the missing predicate used to make every limited check fail, so functionality (PLOp's merge), implied clauses and closed forms were never found. Without this, AlgebraPLOp's search ran past its limit for over 40 minutes. With it, the search takes 315 nodes.
 
 `calc/calc_check.pl` checks the worked calculations quoted in the report (15/15; run `swipl calc/calc_check.pl`, which exits 1 if any check fails). `calc/flies.lp` is the hand-written clingo inversion example.
+
+
+## The MNN pipeline (`pipeline.pl`)
+
+`pipeline(P0, Targets, Options, P, Log, Proof)` runs every family's rule list on one program, pass after pass, until a whole pass changes nothing, then proves the result equal to P0 (syntactically, or on every subset of the facts).
+
+- **Order-independent where rules commute.** Type pruning then Piglog2 extraction, and extraction then the pipeline, give the same program.
+- **No loops.** A program already seen is never accepted again, so Starlog's unfold cannot inline the predicates Piglog2 has just extracted.
+- **Size-guarded.** A family's result is kept only if it lowers the estimated size of the typed ground network (the network pl2ann builds): the sum over rules of ground instances × (body literals + 1), each variable ranging over its smallest slot type, with slot types taken from the facts and passed through derived predicates. Equal size with fewer literals also counts.
+- **`keep(Families)`** takes those families' rewrites whenever they change the program. Piglog2's extraction pays in parallel time, and PLOp's merge in Prolog calls, not always in network size.
+
+| Program | Default result | With keep |
+| --- | --- | --- |
+| guard + two independent groups | guard pruned, unused `person/1` deleted; extraction refused (estimate 90 → 93; pl2ann, typed from the facts: 46 → 66 neurons) | `keep([piglog2])`: pruned, then extracted |
+| PLOp `report` | unchanged (estimate 234 → 270; pl2ann, typed: 281 → 416 edges) | `keep([plop])`: unfolded, merged, helpers deleted; proved on 2,048 subsets |
+| AlgebraPLOp `base3_step5` | guarded closed form and inverse (estimate 104 → 40); proved on 16 subsets | |
+| Starlog `chain3` | nested into one rule (pl2ann, typed: 62 → 38 neurons) | |
+
+`pipeline_tests.pl` has 8 tests.
 
 ## Input/output pairs
 
@@ -298,6 +318,8 @@ Each proof lists the steps it used. The prover reports `not_proved` rather than 
 | `prolog/s2a2.pl` | representation, operators, features, derivation search, learning, refinement, MNN |
 | `prolog/types.pl` | proof/types: type inclusions, same and related types, templates, dimensions, implied guards |
 | `prolog/types_tests.pl` | 17 tests for proof/types |
+| `prolog/pipeline.pl` | the MNN pipeline: all families to a fixpoint, size-guarded, proved |
+| `prolog/pipeline_tests.pl` | 8 tests for the pipeline |
 | `prolog/fold.pl` | spec to algorithm: types, unfold/fold/lemma/merge, four eureka strategies, lemma discovery, totality, functionality and answer types, bounded check, strategy learning |
 | `prolog/fold_tests.pl` | 34 tests of the side conditions that keep fold sound |
 | `prolog/fold_examples.pl` | the lemma database, six derivations, a second mode, strategy learning (writes `results/fold.txt`) |

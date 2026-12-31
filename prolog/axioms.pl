@@ -25,7 +25,8 @@ axioms(starlog, algorithm([rule(unfold, [callee_called_once, caller_is_a_target]
                            rule(del_clause, [defines_unused_non_target])])).
 % PLOp: unfold helpers into the target, then compute a functional call once
 axioms(plop, algorithm([rule(unfold, [caller_is_a_target]),
-                        rule(merge, [functional_in_first_argument])])).
+                        rule(merge, [functional_in_first_argument]),
+                        rule(del_clause, [defines_unused_non_target])])).
 % AlgebraPLOp: a recurrence becomes its closed form; a lookup through it becomes the inverse
 axioms(algebraplop, algorithm([rule(closed_form, [affine_recurrence]),
                                rule(invert_formula, [affine_formula_call])])).

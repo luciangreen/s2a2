@@ -1,10 +1,15 @@
+Warning: /home/claude/repos/s2a2/prolog/s2a2.pl:236:
+Warning:    Clauses of s2a2:apply_op/4 are not together in the source-file
+Warning:    Earlier definition at /home/claude/repos/s2a2/prolog/s2a2.pl:180
+Warning:    Current predicate: s2a2:closed_form_def/3
+Warning:    Use :- discontiguous s2a2:apply_op/4. to suppress this message
 
 == dup_then_subsumed
 1. del_clause when [duplicate_of_another_clause]
 2. del_clause when [subsumed_by_other_clause]
 learned algorithm equals the axioms: true
-  grandparent_last: exact=true changed=true proof=proved(syntactic([dup_clause((grandparent(_7156,_7158):-[parent(_7156,_7170),parent(_7170,_7158)])),subsumed((grandparent(_7290,_7292):-[parent(_7290,_7304),parent(_7304,_7292),parent(_7292,_7290)]),by((grandparent(_7156,_7158):-[parent(_7156,_7170),parent(_7170,_7158)])))]))
-  sibling_last: exact=true changed=true proof=proved(syntactic([dup_clause((sibling(_12536,_12538):-[parent(_12548,_12536),parent(_12548,_12538),_12536\=_12538])),subsumed((sibling(_12694,_12696):-[parent(_12706,_12694),parent(_12706,_12696),_12694\=_12696,parent(_12696,_12694)]),by((sibling(_12536,_12538):-[parent(_12548,_12536),parent(_12548,_12538),_12536\=_12538])))]))
-  compound_last: exact=true changed=true proof=proved(syntactic([dup_clause((r(_12548,_12560):-[a(_12548,_12560)])),subsumed((r(_12734,_12736):-[a(_12734,_12736),a(_12736,_12734)]),by((r(_12548,_12560):-[a(_12548,_12560)])))]))
-  path3_last: exact=true changed=true proof=proved(syntactic([dup_clause((path(_16550,_16552):-[link(_16550,_16552)])),subsumed((path(_16768,_16770):-[link(_16768,_16770),link(_16770,_16768)]),by((path(_16550,_16552):-[link(_16550,_16552)])))]))
-  path3_first: exact=true changed=true proof=proved(syntactic([dup_clause((path(_16676,_16678):-[link(_16676,_16678)])),dup_clause((path(_16574,_16576):-[link(_16574,_16588),path(_16588,_16576)]))]))
+  grandparent_last: exact=true changed=true proof=proved(syntactic([dup_clause((grandparent(_7962,_7964):-[parent(_7962,_7976),parent(_7976,_7964)])),subsumed((grandparent(_8096,_8098):-[parent(_8096,_8110),parent(_8110,_8098),parent(_8098,_8096)]),by((grandparent(_7962,_7964):-[parent(_7962,_7976),parent(_7976,_7964)])))]))
+  sibling_last: exact=true changed=true proof=proved(syntactic([dup_clause((sibling(_12820,_12822):-[parent(_12832,_12820),parent(_12832,_12822),_12820\=_12822])),subsumed((sibling(_12978,_12980):-[parent(_12990,_12978),parent(_12990,_12980),_12978\=_12980,parent(_12980,_12978)]),by((sibling(_12820,_12822):-[parent(_12832,_12820),parent(_12832,_12822),_12820\=_12822])))]))
+  compound_last: exact=true changed=true proof=proved(syntactic([dup_clause((r(_12832,_12844):-[a(_12832,_12844)])),subsumed((r(_13018,_13020):-[a(_13018,_13020),a(_13020,_13018)]),by((r(_12832,_12844):-[a(_12832,_12844)])))]))
+  path3_last: exact=true changed=true proof=proved(syntactic([dup_clause((path(_16262,_16264):-[link(_16262,_16264)])),subsumed((path(_16480,_16482):-[link(_16480,_16482),link(_16482,_16480)]),by((path(_16262,_16264):-[link(_16262,_16264)])))]))
+  path3_first: exact=true changed=true proof=proved(syntactic([dup_clause((path(_16388,_16390):-[link(_16388,_16390)])),dup_clause((path(_16286,_16288):-[link(_16286,_16300),path(_16300,_16288)]))]))

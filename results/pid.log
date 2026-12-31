@@ -1,3 +1,8 @@
+Warning: /home/claude/repos/s2a2/prolog/s2a2.pl:236:
+Warning:    Clauses of s2a2:apply_op/4 are not together in the source-file
+Warning:    Earlier definition at /home/claude/repos/s2a2/prolog/s2a2.pl:180
+Warning:    Current predicate: s2a2:closed_form_def/3
+Warning:    Use :- discontiguous s2a2:apply_op/4. to suppress this message
 
 == pid
 1. del_clause when [calls_itself_unchanged]

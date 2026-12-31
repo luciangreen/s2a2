@@ -52,6 +52,7 @@
 :- use_module(library(yall)).
 :- use_module(library(ordsets)).
 :- use_module(library(pairs)).
+:- use_module(library(time)).
 :- use_module(prover).
 :- use_module(types, [implied_guard/4]).
 
@@ -73,7 +74,7 @@ list_conj([G|Gs], (G, B)) :- list_conj(Gs, B).
 builtin(G) :- \+ callable(G), !.
 builtin(\+ _).
 builtin(G) :- functor(G, F, A), memberchk(F/A, [(is)/2, (<)/2, (>)/2, (=<)/2, (>=)/2, (=:=)/2,
-                                                 (=\=)/2, (=)/2, (\=)/2, neq/2, between/3]).
+                                                 (=\=)/2, (=)/2, (\=)/2, neq/2, between/3, forall/2]).
 user_lit(G) :- \+ builtin(G).
 
 key(G, P/N) :- functor(G, P, N).
@@ -144,8 +145,9 @@ op_instances(complement_guard, P, _, Is) :-
                                       DB = [_, C], comparison(C) ), Is).
 op_instances(invert_formula, P, _, Is) :-
     P = prog(_, Rs),
-    findall(invert_formula(I), ( nth1(I, Rs, H-[G]), user_lit(G), key(G, K), defs(P, K, [_-DB]),
-                                 DB = [_, (_ is _)], H =.. [_, V, X], G =.. [_, X1, V1], X == X1, V == V1 ), Is).
+    findall(invert_formula(I), ( nth1(I, Rs, H-[G]), user_lit(G), key(G, K), closed_form_def(P, K, _-DB),
+                                 \+ recursive(P, K), last(DB, (_ is _)),
+                                 H =.. [_, V, X], G =.. [_, X1, V1], X == X1, V == V1 ), Is).
 op_instances(replace(T), prog(_, Rs), _, Is) :-
     findall(replace(T, I), ( nth1(I, Rs, R), template_matches(T, R, _) ), Is).
 
@@ -199,31 +201,41 @@ apply_op(extract(I, Ps), P, prog(F, Rs2), _) :-
     exclude({G}/[L]>>(member(X, G), X == L), B, Keep), append(Pre1, Post, Keep),
     append(Pre1, [New|Post], B1),
     nth1(I, Rs1, H-B1, Rest), append(Rs1, [New-G], Rs2).
-apply_op(closed_form(K), P, prog(F1, Rs1), _) :-
-    P = prog(F, Rs), K = Name/2, exclude({K}/[Fa]>>key(Fa, K), F, F1),
+% The closed form keeps the recurrence's base fact, and keeps its dependence on the
+% domain: the recurrence reaches index I only through every index from base+1 to I, so the
+% formula holds only when all of them are present. With the forall/2 guard, the closed form
+% equals the recurrence for every set of domain facts, gaps included, not only when the
+% domain happens to be contiguous.
+apply_op(closed_form(K), P, prog(F, Rs1), _) :-
+    P = prog(F, Rs), K = Name/2,
+    findall(Fa, ( member(Fa, F), key(Fa, K) ), [Base]), arg(1, Base, Xb), integer(Xb),
     recurrence_domain(P, K, Dom),
     table_of(P, K, Table), Table = [_, _|_],
     affine_fit(Table, A, B),
     exclude({K}/[R]>>rule_key(R, K), Rs, Rest), Head =.. [Name, I, V], D =.. [Dom, I],
+    Xb1 is Xb + 1, Dk =.. [Dom, Kv],
     formula(A, B, I, Expr),
-    append(Rest, [Head-[D, V is Expr]], Rs1).
+    append(Rest, [Head-[D, I > Xb, forall(between(Xb1, I, Kv), Dk), V is Expr]], Rs1).
 apply_op(complement_guard(I, J), P, prog(F, Rs1), _) :-
     P = prog(F, Rs), nth1(I, Rs, H0-B0, Rest), copy_term(H0-B0, H-B),
     nth1(J, B, \+ G), key(G, K), defs(P, K, [D]), copy_term(D, G-[_, C]),
     negate(C, NC), replace_nth1(J, B, NC, B1), nth1(I, Rs1, H-B1, Rest).
+% The inverse finds the only index that could give V, then checks it with one call to the
+% closed form, so it inherits the closed form's guards (base fact, domain, no gaps).
 apply_op(invert_formula(I), P, prog(F, Rs1), _) :-
     P = prog(F, Rs), nth1(I, Rs, H0-[G0], Rest), copy_term(H0-G0, H-G),
-    key(G, K), defs(P, K, [D]), copy_term(D, G-[DomG, (V is Expr)]),
+    key(G, K), closed_form_def(P, K, D), copy_term(D, G-DB), last(DB, (V is Expr)),
     G =.. [_, X, V], affine_of(Expr, X, A, Bc), Bc =\= 0,
-    DomG =.. [Dom, X],
-    findall(Xv, member_fact(P, Dom, Xv), Xs), Xs \== [],
+    DB = [DomG|_], DomG =.. [Dom, _],
+    findall(Xv, ( member_fact(P, Dom, Xv) ; member(Fa, F), key(Fa, K), arg(1, Fa, Xv) ), Xs), Xs \== [],
     min_list(Xs, XMin), max_list(Xs, XMax),
     L0 is A + Bc*XMin, H1 is A + Bc*XMax, Lo is min(L0, H1), Hi is max(L0, H1),
-    NewB = [between(Lo, Hi, V), (V - A) mod Bc =:= 0, X is (V - A) // Bc, DomG],
+    NewB = [between(Lo, Hi, V), (V - A) mod Bc =:= 0, X is (V - A) // Bc, G],
     nth1(I, Rs1, H-NewB, Rest).
 apply_op(replace(T, I), prog(F, Rs), prog(F, Rs1), _) :-
     nth1(I, Rs, R, Rest), template_matches(T, R, New), nth1(I, Rs1, New, Rest).
 
+closed_form_def(P, K, D) :- defs(P, K, Ds), member(D, Ds), D = _-DB, last(DB, (_ is _)), DB = [_|_], !.
 positions(G, B, Ps) :- maplist({B}/[L, Ix]>>(nth1(Ix, B, X), X == L), G, Ps).
 first_index(B, G, Pos) :- nth0(Pos, B, L), member(X, G), X == L, !.
 replace_nth1(1, [_|T], X, [X|T]) :- !.
@@ -574,9 +586,17 @@ show_l(b(G), S) :- format(atom(S), '~p', [G]).
 % limited(+Secs, :Goal): fail if Goal takes longer than Secs or raises an error. Only
 % THIS limit's own exception is caught: an enclosing time limit (for example the one
 % around a whole derivation) is passed on, so it can never be swallowed here.
+% call_with_time_limit/3 (a context, so nested limits are told apart) is SWI-Prolog 9.1.2
+% and later; on older versions the unknown predicate made every limited goal fail, so
+% functionality, implication and other time-limited checks never succeeded.
 limited(T, G) :-
     gensym(s2a2_limit_, C),
-    catch(call_with_time_limit(T, G, C), E, limit_error(E, C)).
+    (   catch(current_predicate(time:call_with_time_limit/3), _, fail)
+    ->  catch(time:call_with_time_limit(T, G, C), E, limit_error(E, C))
+    ;   catch(call_with_time_limit(T, G), E, limit_error2(E))
+    ).
+limit_error2(time_limit_exceeded) :- !, fail.
+limit_error2(E) :- throw(E).
 limit_error(time_limit_exceeded(C), C) :- !, fail.
 limit_error(E, _) :- outer_limit(E), !, throw(E).
 limit_error(_, _) :- fail.

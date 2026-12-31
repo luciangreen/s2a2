@@ -73,10 +73,12 @@ relax_clause(C, S0, S) :-
     memberchk(KH-Old, S0),
     (   Need > Old -> selectchk(KH-Old, S0, KH-Need, S) ; S = S0 ).
 need(S, \+ G, M0, M) :- !, pred_key(G, K), ( memberchk(K-V, S) -> M is max(M0, V + 1) ; M = M0 ).
+% forall(between(L, H, K), G) asks that G holds for every K in L..H: like \+, it needs G complete
+need(S, forall(_, G), M0, M) :- !, pred_key(G, K), ( memberchk(K-V, S) -> M is max(M0, V + 1) ; M = M0 ).
 need(S, G, M0, M) :- callable(G), \+ builtin(G), !, pred_key(G, K), ( memberchk(K-V, S) -> M is max(M0, V) ; M = M0 ).
 need(_, _, M, M).
 
-builtin(_ \= _). builtin(_ = _). builtin(neq(_, _)).
+builtin(_ \= _). builtin(_ = _). builtin(neq(_, _)). builtin(forall(_, _)).
 builtin(G) :- arith(G).
 arith(_ is _). arith(between(_, _, _)). arith(_ =:= _). arith(_ < _). arith(_ > _). arith(_ >= _). arith(_ =< _). arith(_ =\= _).
 
@@ -108,6 +110,8 @@ prove_body([\+ G|Gs], DB) :- !, \+ memberchk(G, DB), prove_body(Gs, DB).
 prove_body([X \= Y|Gs], DB) :- !, X \== Y, prove_body(Gs, DB).
 prove_body([neq(X, Y)|Gs], DB) :- !, X \== Y, prove_body(Gs, DB).
 prove_body([X = Y|Gs], DB) :- !, X = Y, prove_body(Gs, DB).
+prove_body([forall(between(L, H, K), G)|Gs], DB) :- !,
+    ground(L-H), LV is L, HV is H, \+ ( between(LV, HV, K), \+ memberchk(G, DB) ), prove_body(Gs, DB).
 % arithmetic: X is E needs E ground (X may be unbound); between/3 needs its bounds;
 % a comparison needs both sides ground
 prove_body([G|Gs], DB) :- arith(G), !, arith_ready(G), catch(G, E, arith_error(E)), prove_body(Gs, DB).
